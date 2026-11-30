@@ -222,4 +222,12 @@
     padding: 16px;
   }
 }
-
+.app-footer {
+  margin-top: 35px;
+  padding: 14px 10px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 11px;
+  opacity: 0.75;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
