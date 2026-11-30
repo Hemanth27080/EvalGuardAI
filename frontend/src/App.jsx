@@ -251,9 +251,25 @@ function App() {
         </Suspense>
 
         {/* Subtle project branding */}
-        <footer className="app-footer">
-          © 2026 EvalGuard AI™. All rights reserved.
-        </footer>
+        
+<footer className="app-footer">
+  <div className="footer-brand">
+    <strong>EvalGuard AI™</strong>
+    <span>Intelligent AI Evaluation &amp; Guardrails</span>
+  </div>
+
+  <div className="footer-bottom">
+    <span>© 2026 EvalGuard AI. All rights reserved.</span>
+    <a
+      href="https://github.com/Hemanth27080/EvalGuardAI"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      GitHub Repository
+    </a>
+  </div>
+</footer>
+
       </main>
     </div>
   );
