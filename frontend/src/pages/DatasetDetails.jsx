@@ -24,7 +24,7 @@ function DatasetDetails({ datasetId, onBack }) {
         const response = await api.get(`datasets/${datasetId}/`);
         setDataset(response.data);
         setError("");
-      } catch (err) {
+      } catch {
         setError("Failed to load dataset details.");
       } finally {
         setLoading(false);

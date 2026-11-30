@@ -23,7 +23,7 @@ function Login({ onLogin }) {
       localStorage.setItem("refresh_token", response.data.refresh);
 
       onLogin();
-    } catch (err) {
+    } catch {
       setError("Invalid username or password.");
     } finally {
       setLoading(false);

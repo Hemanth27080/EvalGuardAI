@@ -38,8 +38,8 @@ function Evaluations() {
       setEvaluations(
         Array.isArray(data) ? data : data.results || []
       );
-    } catch (err) {
-      console.error("Evaluation loading error:", err);
+   } catch (err) {
+  console.error("Evaluation loading error:", err);
       setError("Unable to load evaluation history.");
     } finally {
       setLoading(false);
@@ -47,8 +47,37 @@ function Evaluations() {
   };
 
   useEffect(() => {
-    fetchEvaluations();
-  }, []);
+  let cancelled = false;
+
+  const loadEvaluations = async () => {
+    try {
+      const response = await api.get("evaluations/");
+      const data = response.data;
+
+      if (!cancelled) {
+        setEvaluations(
+          Array.isArray(data) ? data : data.results || []
+        );
+      }
+    } catch (err) {
+      console.error("Evaluation loading error:", err);
+
+      if (!cancelled) {
+        setError("Unable to load evaluation history.");
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadEvaluations();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   // SCORE COLOR
   const getScoreClass = (score) => {
@@ -208,7 +237,7 @@ function Evaluations() {
         </div>
 
         <div className="answer-comparison-grid">
-          {[first, second].map((item, index) => (
+          {[first, second].map((item) => (
             <div className="reasoning-section" key={item.id}>
               <h3>Evaluation #{item.id}</h3>
 

@@ -31,7 +31,7 @@ function RunEvaluation() {
         if (records.length > 0) {
           setSelectedDataset(String(records[0].id));
         }
-      } catch (err) {
+      } catch {
         setError("Unable to load datasets.");
       } finally {
         setLoadingDatasets(false);
