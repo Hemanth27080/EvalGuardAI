@@ -182,11 +182,21 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
+
+# AI Provider Configuration
+
+AI_PROVIDER = config("AI_PROVIDER", default="ollama")
+
 # Ollama Configuration
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
-
 OLLAMA_MODEL = "llama3.2"
+
+# Groq Configuration
+
+GROQ_API_KEY = config("GROQ_API_KEY", default="")
+GROQ_MODEL = config("GROQ_MODEL", default="openai/gpt-oss-120b")
+
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
