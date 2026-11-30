@@ -42,6 +42,21 @@ The platform helps users assess AI-generated responses based on correctness, rel
 
 
 
+## 📸 Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Dataset Management
+![Datasets](screenshots/datasets.png)
+
+### Evaluation History
+![Evaluations](screenshots/evaluations.png)
+
+### AI Evaluation Results
+![Evaluation Completed](screenshots/evaluation-completed.png)
+
+
 \## 🛠️ Tech Stack
 
 
