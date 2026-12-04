@@ -1,6 +1,5 @@
 
 import json
-import re
 import math
 
 from .llm_service import generate_answer
@@ -8,6 +7,25 @@ from .llm_service import generate_answer
 
 def evaluate_with_ai(question, expected_answer, generated_answer):
 
+    # Validate evaluator inputs
+    inputs = {
+        "question": question,
+        "expected_answer": expected_answer,
+        "generated_answer": generated_answer,
+    }
+
+    for field, value in inputs.items():
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(
+                f"{field} must be a non-empty string."
+            )
+
+    # Remove unnecessary surrounding whitespace
+    question = question.strip()
+    expected_answer = expected_answer.strip()
+    generated_answer = generated_answer.strip()
+
+    # Build AI evaluation prompt
     prompt = f"""
 You are an independent AI answer evaluator.
 
@@ -65,20 +83,17 @@ Do not include Markdown or text outside the JSON.
     # Generate AI evaluation
     response = generate_answer(prompt, output_format="json")
 
-    # Extract JSON safely
-    match = re.search(r"\{.*\}", response, re.DOTALL)
+    # Validate AI response
+    if not isinstance(response, str) or not response.strip():
+        raise ValueError("AI returned an empty or invalid response.")
 
-    if not match:
-        raise ValueError("AI did not return valid JSON.")
-
+    # Parse the complete response as JSON
     try:
-        scores = json.loads(match.group())
+        scores = json.loads(response)
     except json.JSONDecodeError:
         raise ValueError("AI returned malformed JSON.")
 
-    print("OLLAMA RAW EVALUATION:", response)
-    print("PARSED AI SCORES:", scores)
-
+    # Ensure response is a JSON object
     if not isinstance(scores, dict):
         raise ValueError("AI evaluation must be a JSON object.")
 

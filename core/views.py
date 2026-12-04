@@ -1,6 +1,8 @@
 
+import logging
+
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -9,14 +11,16 @@ from .serializers import EvaluationDatasetSerializer, EvaluationResultSerializer
 from .llm_service import generate_answer
 from .ai_evaluator import evaluate_with_ai
 
+logger = logging.getLogger(__name__)
+
 
 # API 1: Health Check
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def health_check(request):
     return Response({
-        "project": "EvalGuard AI",
-        "status": "Running",
-        "message": "Backend is working successfully"
+        "status": "healthy",
+        "message": "EvalGuard AI API is running"
     })
 
 
@@ -97,9 +101,9 @@ def dataset_detail(request, pk):
 
     elif request.method == 'DELETE':
         dataset.delete()
-        return Response(
-            {"message": "Dataset deleted successfully"}
-        )
+        return Response({
+            "message": "Dataset deleted successfully"
+        })
 
 
 # API 5: Evaluation Results
@@ -123,12 +127,51 @@ def evaluation_results(request):
         dataset_id = request.data.get('dataset')
         generated_answer = request.data.get('generated_answer')
 
-        if not dataset_id or not generated_answer:
+        # Validate required fields
+        if dataset_id is None or dataset_id == "" or not generated_answer:
             return Response(
                 {"error": "Dataset ID and generated answer are required"},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # Reject Boolean dataset IDs
+        if isinstance(dataset_id, bool):
+            return Response(
+                {"error": "Invalid dataset ID"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate dataset ID
+        try:
+            original_dataset_id = dataset_id
+            dataset_id = int(dataset_id)
+
+            if dataset_id <= 0:
+                raise ValueError
+
+            if (
+                isinstance(original_dataset_id, float)
+                and not original_dataset_id.is_integer()
+            ):
+                raise ValueError
+
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "Invalid dataset ID"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Validate generated answer
+        if (
+            not isinstance(generated_answer, str)
+            or not generated_answer.strip()
+        ):
+            return Response(
+                {"error": "Generated answer must be a non-empty string"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Find dataset belonging to logged-in user
         try:
             dataset = EvaluationDataset.objects.get(
                 id=dataset_id,
@@ -140,6 +183,7 @@ def evaluation_results(request):
                 status=status.HTTP_404_NOT_FOUND
             )
 
+        # Evaluate generated answer
         from .evaluation import evaluate_answer
 
         scores = evaluate_answer(
@@ -147,6 +191,7 @@ def evaluation_results(request):
             generated_answer
         )
 
+        # Save evaluation result
         result = EvaluationResult.objects.create(
             dataset=dataset,
             generated_answer=generated_answer,
@@ -157,6 +202,7 @@ def evaluation_results(request):
             overall_score=scores['overall_score']
         )
 
+        # Return evaluation result
         serializer = EvaluationResultSerializer(result)
 
         return Response(
@@ -171,23 +217,34 @@ def evaluation_results(request):
 def generate_ai_answer(request):
     prompt = request.data.get('prompt')
 
-    if not prompt:
+    if not isinstance(prompt, str) or not prompt.strip():
         return Response(
-            {"error": "Prompt is required"},
+            {"error": "A non-empty prompt is required"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    prompt = prompt.strip()
+
     try:
         answer = generate_answer(prompt)
+
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("AI returned an empty generated answer.")
+
+        answer = answer.strip()
 
         return Response({
             "prompt": prompt,
             "generated_answer": answer
         }, status=status.HTTP_200_OK)
 
-    except Exception as error:
+    except Exception:
+        logger.exception("AI answer generation failed")
+
         return Response(
-            {"error": str(error)},
+            {
+                "error": "Unable to generate an AI answer. Please try again later."
+            },
             status=status.HTTP_503_SERVICE_UNAVAILABLE
         )
 
@@ -198,9 +255,37 @@ def generate_ai_answer(request):
 def run_evaluation(request):
     dataset_id = request.data.get('dataset')
 
-    if not dataset_id:
+    # Validate required field
+    if dataset_id is None or dataset_id == "":
         return Response(
             {"error": "Dataset ID is required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Reject Boolean dataset IDs
+    if isinstance(dataset_id, bool):
+        return Response(
+            {"error": "Invalid dataset ID"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # Validate and convert dataset ID
+    try:
+        original_dataset_id = dataset_id
+        dataset_id = int(dataset_id)
+
+        if dataset_id <= 0:
+            raise ValueError
+
+        if (
+            isinstance(original_dataset_id, float)
+            and not original_dataset_id.is_integer()
+        ):
+            raise ValueError
+
+    except (ValueError, TypeError):
+        return Response(
+            {"error": "Invalid dataset ID"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
@@ -216,17 +301,29 @@ def run_evaluation(request):
             status=status.HTTP_404_NOT_FOUND
         )
 
-    # Step 2: Generate an answer using Ollama
+    # Step 2: Generate an answer
     try:
         generated_answer = generate_answer(dataset.question)
 
+        if (
+            not isinstance(generated_answer, str)
+            or not generated_answer.strip()
+        ):
+            raise ValueError("AI returned an empty generated answer.")
+
+        generated_answer = generated_answer.strip()
+
     except Exception:
+        logger.exception("AI answer generation failed")
+
         return Response(
-            {"error": "AI model is unavailable. Check Ollama."},
+            {
+                "error": "AI model is unavailable. Please try again later."
+            },
             status=status.HTTP_503_SERVICE_UNAVAILABLE
         )
 
-    # Step 3: Evaluate using Llama 3.2
+    # Step 3: Evaluate the generated answer
     try:
         scores = evaluate_with_ai(
             dataset.question,
@@ -234,12 +331,13 @@ def run_evaluation(request):
             generated_answer
         )
 
-    except Exception as error:
-        import traceback
-        traceback.print_exc()
+    except Exception:
+        logger.exception("AI evaluation failed")
 
         return Response(
-            {"error": f"AI evaluation failed: {str(error)}"},
+            {
+                "error": "AI evaluation failed. Please try again later."
+            },
             status=status.HTTP_503_SERVICE_UNAVAILABLE
         )
 
@@ -258,10 +356,7 @@ def run_evaluation(request):
     # Step 5: Return results
     serializer = EvaluationResultSerializer(result)
 
-    response_data = serializer.data
-    response_data['ai_reasoning'] = scores['reasoning']
-
     return Response(
-        response_data,
+        serializer.data,
         status=status.HTTP_201_CREATED
     )
