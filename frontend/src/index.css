@@ -864,3 +864,270 @@ header p {
     text-align: left;
   }
 }
+/* ===== GLOBAL HORIZONTAL OVERFLOW FIX ===== */
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.app,
+.main-content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.content-card,
+.section-card,
+.chart-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Allow table content to wrap */
+.content-card td,
+.section-card td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Keep wide tables inside their scrollable containers */
+.table-wrapper,
+.table-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Prevent long text from stretching cards */
+.content-card,
+.section-card,
+.chart-card,
+.main-content {
+  overflow-wrap: anywhere;
+}
+/* ===== EVALUATION PAGES RESPONSIVE FIX ===== */
+
+/* Main page containers */
+.evaluation-page,
+.dataset-details-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Evaluation cards */
+.evaluation-page .content-card,
+.evaluation-page .result-card,
+.main-content > .content-card,
+.dataset-details-page .section-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Page headings */
+.page-heading {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-heading > div {
+  min-width: 0;
+}
+
+/* Run Evaluation form */
+.run-form {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.run-form select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.run-form button {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* Generated and expected answers */
+.answer-section,
+.reasoning-section,
+.answer-panel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reasoning-section p,
+.answer-panel p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Markdown content */
+.markdown-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.markdown-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Evaluation score cards */
+.score-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(155px, 100%), 1fr)
+  );
+}
+
+.score-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Evaluation details comparison */
+.answer-comparison-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.answer-panel {
+  min-width: 0;
+}
+
+/* Charts and insights */
+.chart-section,
+.insights-section {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-section > div {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Responsive mobile layout */
+@media (max-width: 700px) {
+  .answer-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-heading {
+    align-items: flex-start;
+  }
+
+  .page-heading button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .result-card {
+    padding: 18px;
+  }
+}
+/* ===== FINAL MARKDOWN TABLE OVERFLOW FIX ===== */
+
+.markdown-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.markdown-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Prevent long code and inline content from stretching cards */
+.markdown-content pre {
+  max-width: 100%;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ===== RUN EVALUATION FORM FIX ===== */
+
+.run-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.run-form label {
+  max-width: 100%;
+}
+
+.run-form select {
+  flex: 1 1 250px;
+  width: 100%;
+  min-width: 0;
+}
+
+.run-form button {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .run-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .run-form select,
+  .run-form button {
+    width: 100%;
+  }
+}
